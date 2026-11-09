@@ -55,14 +55,21 @@ internal static class MediaBridgeTests
         Check.Equal(1.5, Math.Round(info.DefaultPlaybackRate ?? 0, 3));
         Check.Equal(0, info.PlaybackQueueIndex);
         Check.Equal(2, info.PlaybackQueueCount);
+        Check.Equal(MPNowPlayingPlaybackState.Playing, NowPlayingState());
 
         Player.Emit(Queue(MediaTestServices.Playing(1, 40)) with { Status = CarPlaybackStatus.Paused });
         await Check.Eventually(() => MPNowPlayingInfoCenter.DefaultCenter.NowPlaying?.PlaybackRate == 0, "paused rate 0");
         Check.Equal(40d, MPNowPlayingInfoCenter.DefaultCenter.NowPlaying!.ElapsedPlaybackTime);
+        Check.Equal(MPNowPlayingPlaybackState.Paused, NowPlayingState());
 
         Player.Reset();
         await Check.Eventually(() => MPNowPlayingInfoCenter.DefaultCenter.NowPlaying?.Title is null, "now playing cleared");
+        Check.Equal(MPNowPlayingPlaybackState.Stopped, NowPlayingState());
     }
+
+    // No binding on iOS, see CarPlayNowPlayingBridge
+    private static MPNowPlayingPlaybackState NowPlayingState() =>
+        (MPNowPlayingPlaybackState)((NSNumber)MPNowPlayingInfoCenter.DefaultCenter.ValueForKey(new NSString("playbackState"))).Int32Value;
 
     private static async Task Remote_commands_route_to_the_player()
     {

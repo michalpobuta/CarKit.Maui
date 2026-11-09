@@ -25,6 +25,7 @@ internal static class CarPlayRendererTests
         new(nameof(Rows_keep_their_type_after_the_peers_are_collected), Rows_keep_their_type_after_the_peers_are_collected),
         new(nameof(Grid_renders_and_updates_in_place), Grid_renders_and_updates_in_place),
         new(nameof(Tab_renders_children_and_selects), Tab_renders_children_and_selects),
+        new(nameof(Tab_without_an_image_keeps_its_title), Tab_without_an_image_keeps_its_title),
         new(nameof(Information_renders_layout_items_actions), Information_renders_layout_items_actions),
         new(nameof(Search_delegate_returns_results_and_submits), Search_delegate_returns_results_and_submits),
         new(nameof(Alert_action_closes_before_handler), Alert_action_closes_before_handler),
@@ -338,6 +339,21 @@ internal static class CarPlayRendererTests
         Check.True(ReferenceEquals(native, state.Native));
         Check.Equal("Other", native.Title);
         Check.Equal(3, native.GridButtons.Length);
+        return Task.CompletedTask;
+    }
+
+    // Without an image CarPlay falls back to tabSystemItem, whose default value is More, and shows its title instead of
+    // TabTitle (seen in the CarPlay window; the object still reports the right TabTitle)
+    private static Task Tab_without_an_image_keeps_its_title()
+    {
+        var f = new Fixture();
+        var tabs = new CarTabTemplate([new CarListTemplate("Albums"), new CarGridTemplate("Grid") { TabInfo = new CarTabInfo("Genres") }]);
+        var native = Check.Is<CPTabBarTemplate>(CarPlayTemplateRenderers.Render(tabs, f.Context).Native);
+
+        Check.Equal("Albums", native.Templates[0].TabTitle);
+        Check.NotNull(native.Templates[0].TabImage);
+        Check.Equal("Genres", native.Templates[1].TabTitle);
+        Check.NotNull(native.Templates[1].TabImage);
         return Task.CompletedTask;
     }
 

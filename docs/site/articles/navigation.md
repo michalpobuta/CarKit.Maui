@@ -49,7 +49,8 @@ iOS 13.4) and `InstrumentCluster` (CarPlay iOS 15.4, Android Auto/AAOS cluster).
 | `UseMauiView(Func<View>)` | A MAUI view; experimental (`CARKIT0002`), no performance guarantees |
 
 Sizes are in device-independent units (points, dp; `Density` = pixels per unit). `VisibleArea` and `StableArea` follow
-the car's safe areas, `ContentStyle` the day/night mode. `Gesture` reports scroll, scale, fling and click; `PanModeChanged`
+the car's safe areas: CarPlay has no area its UI never covers, so there `StableArea` equals `VisibleArea` and changes when
+the bar, map buttons or cards appear. `ContentStyle` follows the day/night mode. `Gesture` reports scroll, scale, fling and click; `PanModeChanged`
 the pan mode. `FrameStatistics` and `nav.LogFrameTimes` measure frame times (p50, p95, frames over 16.7 and 33.3 ms).
 
 ## Voice prompts

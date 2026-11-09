@@ -109,6 +109,7 @@ internal sealed class CarPlayNowPlayingBridge(CarMediaRuntime runtime) : IDispos
         if (CarPlaybackMapping.ToNowPlayingInfo(state, Controller.Position) is not { } info)
         {
             MPNowPlayingInfoCenter.DefaultCenter.NowPlaying = null!;
+            SetPlaybackState(MPNowPlayingPlaybackState.Stopped);
             return;
         }
 
@@ -124,7 +125,13 @@ internal sealed class CarPlayNowPlayingBridge(CarMediaRuntime runtime) : IDispos
             PlaybackQueueCount = info.QueueCount,
             Artwork = Artwork(info.Artwork)!,
         };
+        SetPlaybackState(state.Status == CarPlaybackStatus.Playing ? MPNowPlayingPlaybackState.Playing : MPNowPlayingPlaybackState.Paused);
     }
+
+    // playbackState has no iOS binding and the header limits it to macOS, where the audio session gives no state; without
+    // it the CarPlay Simulator shows Now Playing as paused at 0:00 and 0× while the audio plays
+    private static void SetPlaybackState(MPNowPlayingPlaybackState state) =>
+        MPNowPlayingInfoCenter.DefaultCenter.SetValueForKey(NSNumber.FromInt32((int)state), new NSString("playbackState"));
 
     // Artwork from the CarKit image pipeline; an image from a URI/stream → published again after loading, if still the
     // same

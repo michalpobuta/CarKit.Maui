@@ -1,5 +1,6 @@
 using CarPlay;
 using Foundation;
+using UIKit;
 
 namespace CarKit.Maui.Renderers;
 
@@ -59,9 +60,10 @@ internal static class TabTemplateRenderer
         native.TabTitle = tab.TabInfo?.Title.Text ?? tab.Title?.Text ?? string.Empty;
         native.ShowsTabBadge = tab.TabInfo?.Badge > 0;
         var image = context.Image(child, "tab:" + tab.Id, tab.TabInfo?.Image, CarPlayImages.TabSize, loaded => native.TabImage = loaded);
-        if (image is not null || tab.TabInfo?.Image is null)
+        if (image is not null || tab.TabInfo?.Image is null || native.TabImage is null)
         {
-            native.TabImage = image!;
+            // Without an image CarPlay falls back to tabSystemItem, whose default value is More, and hides TabTitle
+            native.TabImage = image ?? UIImage.GetSystemImage("square.grid.2x2")!;
         }
     }
 

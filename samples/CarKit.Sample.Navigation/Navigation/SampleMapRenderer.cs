@@ -66,17 +66,18 @@ public sealed class SampleMapRenderer(SampleRouteSimulator simulator, SampleMapS
         canvas.FillRectangle(-1, -1, (visibleArea.Right + visibleArea.Left) * 4, (visibleArea.Bottom + visibleArea.Top) * 4);
 
         canvas.SaveState();
-        var size = Math.Max(stableArea.Width, stableArea.Height) * map.Zoom;
+        // The shorter side: the whole route and the car stay on a wide car screen; the streets go on past the square
+        var size = Math.Min(stableArea.Width, stableArea.Height) * map.Zoom;
         var origin = new PointF(stableArea.Center.X - (size / 2) + map.Offset.X, stableArea.Center.Y - (size / 2) + map.Offset.Y);
 
         // Streets
         canvas.StrokeColor = dark ? Color.FromArgb("#2E353D") : Colors.White;
         canvas.StrokeSize = 6;
-        for (var i = 0; i <= 10; i++)
+        for (var i = -20; i <= 30; i++)
         {
             var t = i / 10f;
-            canvas.DrawLine(origin.X + (t * size), origin.Y, origin.X + (t * size), origin.Y + size);
-            canvas.DrawLine(origin.X, origin.Y + (t * size), origin.X + size, origin.Y + (t * size));
+            canvas.DrawLine(origin.X + (t * size), origin.Y - (2 * size), origin.X + (t * size), origin.Y + (3 * size));
+            canvas.DrawLine(origin.X - (2 * size), origin.Y + (t * size), origin.X + (3 * size), origin.Y + (t * size));
         }
 
         // The route and the car (simulation progress)

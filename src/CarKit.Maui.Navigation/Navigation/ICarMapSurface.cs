@@ -118,7 +118,7 @@ public interface ICarMapSurface
     /// <summary>Gets the part of the surface the car does not cover with its own UI right now.</summary>
     RectF VisibleArea { get; }
 
-    /// <summary>Gets the part of the surface the car's UI never covers.</summary>
+    /// <summary>Gets the part of the surface the car's UI never covers. CarPlay has no such area, so it equals <see cref="VisibleArea"/> there.</summary>
     RectF StableArea { get; }
 
     /// <summary>Gets the appearance of the car display.</summary>

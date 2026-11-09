@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using CarPlay;
 using CoreAnimation;
 using Foundation;
 using Microsoft.Maui;
@@ -116,8 +115,9 @@ internal sealed class CarSurfaceWindowHost : ICarMapSurfaceHost, IDisposable
 
     public void Invalidate() => _graphics?.SetNeedsDisplay();
 
-    // From the container layout: size, car screen density, the visible (safe) area and the stable one (CarPlay map
-    // buttons)
+    // From the container layout: size, car screen density and the visible (safe) area. CarPlay has no area its UI never
+    // covers (CPWindow.mapButtonSafeAreaLayoutGuide is only the strip above the map buttons), so the stable area is the
+    // visible one
     internal void UpdateGeometry()
     {
         if (!_attached || _container?.View is not { } view)
@@ -131,14 +131,7 @@ internal sealed class CarSurfaceWindowHost : ICarMapSurfaceHost, IDisposable
         _surface.SetGeometry(new SizeF((float)bounds.Width, (float)bounds.Height), scale);
         var safe = view.SafeAreaLayoutGuide.LayoutFrame;
         var visible = new RectF((float)safe.X, (float)safe.Y, (float)safe.Width, (float)safe.Height);
-        var stable = visible;
-        if (_window is CPWindow carWindow && carWindow.MapButtonSafeAreaLayoutGuide is { } buttons)
-        {
-            var frame = view.ConvertRectFromView(buttons.LayoutFrame, carWindow);
-            stable = new RectF((float)frame.X, (float)frame.Y, (float)frame.Width, (float)frame.Height);
-        }
-
-        _surface.SetAreas(visible, stable);
+        _surface.SetAreas(visible, visible);
         if (before != (_surface.Size, _surface.VisibleArea, _surface.StableArea))
         {
             Invalidate();

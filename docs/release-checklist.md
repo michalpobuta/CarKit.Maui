@@ -2,12 +2,14 @@
 
 Three parts: the owner steps (in order), an automated part and a manual part. Tests in CarPlay Simulator, Android Auto DHU and on a real car are manual: check off only what was actually done on a device, in CarPlay Simulator or in the DHU. Each release adds a row to the "Results" table.
 
-State at the end of Stage 10 (2026-11-04): the automated part is green locally; of the manual part only the quickstart guide in the CarPlay Simulator window was done (no DHU, car or signed builds in the implementer's environment); the owner steps remain to be done. The Media, Communication and Navigation samples were not opened in the CarPlay window: start with them, because until Stage 10 no CarKit app was shown in that window.
+State at the end of Stage 10 (2026-11-04): the automated part is green locally; of the manual part only the quickstart guide in the CarPlay Simulator window was done (no DHU, car or signed builds in the implementer's environment); the owner steps remain to be done.
+
+The Media, Communication and Navigation samples were opened in the CarPlay window on 2026-11-06 (iPhone 17, iOS 26.0): tabs, browsing, Now Playing and its buttons, conversations, a contact, the drawn map, route preview and guidance to arrival work. That pass found three defects no test had caught, all fixed with device tests: tabs without an image showed the system "More" title, the stable map area was only the strip above the map buttons, and Now Playing looked paused in CarPlay Simulator. Not exercised there: the traffic jam alert and detour, Dashboard and cluster, Siri and CallKit.
 
 ## Owner steps (in this order)
 
 - [x] **1. Choose a license.** MIT (2026-11-05): `LICENSE` in the repo root, `PackageLicenseExpression` and `Copyright` in `Directory.Build.props`. To change the license, change both files. Without a license the release pack fails with the error `CARKITREL001`, and the gate with the `license` check.
-- [ ] **2. GitHub repository and first commits.** Create an empty repo on GitHub (public: Source Link fetches sources from `raw.githubusercontent.com`), then in the project directory (an example, `<account>` and the repo name to be filled in):
+- [x] **2. GitHub repository and first commits.** Create an empty repo on GitHub (public: Source Link fetches sources from `raw.githubusercontent.com`), then in the project directory (an example, `<account>` and the repo name to be filled in):
 
   ```bash
   git add .
@@ -18,11 +20,11 @@ State at the end of Stage 10 (2026-11-04): the automated part is green locally; 
   ```
 
   The repo address reaches the packages by itself (Source Link reads `origin`): `repository url`, `commit`, `PackageProjectUrl`.
-- [ ] **3. First `ci.yml` run.** After the push to `main`, check for a green run (Actions). The step "Device tests (iOS simulator, net10.0-ios asset)" warns when the runner image has no Xcode 26.0. The step "Release gate (informational)" always looks green (`continue-on-error`): open its log and expect `RELEASE-GATE: PASS 8 FAIL 0` (after steps 1–2 nothing should fail). The runner has no emulator acceleration, so the Android device tests are local only (`eng/run-device-tests.sh android`). Then in Settings → Advanced Security enable private vulnerability reporting, which `SECURITY.md` relies on, and protect `main` with a required CI check if you accept contributions.
+- [x] **3. First `ci.yml` run.** After the push to `main`, check for a green run (Actions). The step "Device tests (iOS simulator, net10.0-ios asset)" warns when the runner image has no Xcode 26.0. The step "Release gate (informational)" always looks green (`continue-on-error`): open its log and expect `RELEASE-GATE: PASS 8 FAIL 0` (after steps 1–2 nothing should fail). The runner has no emulator acceleration, so the Android device tests are local only (`eng/run-device-tests.sh android`). Then in Settings → Advanced Security enable private vulnerability reporting, which `SECURITY.md` relies on, and protect `main` with a required CI check if you accept contributions.
 - [ ] **4. Apple entitlements.** Request the CarPlay entitlement for the app category through Apple's form (developer.apple.com/contact/carplay), accept the CarPlay Entitlement Addendum; once it is granted, enable the capability in the App ID (Additional Capabilities) and create a new provisioning profile. Details: `docs/site/articles/entitlements.md`. Also needed for the manual scenarios on an iPhone and in TestFlight for the sample app or your own.
 - [ ] **5. Google Play approvals.** For apps published in the store: Play Console → Advanced settings → Form factors → Android Auto, release to a testing track, quality review (car app quality guidelines). The library itself does not go through the review; it applies to the apps that use it (to start with, at least verifying the sample on a testing track, if needed).
 - [ ] **6. Manual scenarios.** Do the manual part below and enter the result in the "Results" table. Everything is required before 1.0. For a beta, open at least the Media, Communication and Navigation samples in the CarPlay window.
-- [ ] **7. Trial release without publishing.** The first real release-mode pack and Source Link from a real clone are verified only by GitHub, and `release.yml` without the secret ends at the artifacts:
+- [x] **7. Trial release without publishing.** The first real release-mode pack and Source Link from a real clone are verified only by GitHub, and `release.yml` without the secret ends at the artifacts:
 
   ```bash
   git tag v0.1.0-alpha.1

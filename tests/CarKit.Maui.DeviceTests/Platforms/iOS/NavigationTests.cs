@@ -27,6 +27,7 @@ internal static class NavigationTests
         new(nameof(Map_delegate_routes_gestures_and_driver_actions), Map_delegate_routes_gestures_and_driver_actions),
         new(nameof(Background_maneuver_and_alert_selection), Background_maneuver_and_alert_selection),
         new(nameof(Surface_custom_drawing_pixels), Surface_custom_drawing_pixels),
+        new(nameof(Surface_stable_area_follows_the_safe_area_of_the_car_window), Surface_stable_area_follows_the_safe_area_of_the_car_window),
         new(nameof(Surface_native_view_controller_pixels), Surface_native_view_controller_pixels),
         new(nameof(Surface_maui_view_pixels), Surface_maui_view_pixels),
         new(nameof(Dashboard_and_cluster_surfaces), Dashboard_and_cluster_surfaces),
@@ -378,6 +379,58 @@ internal static class NavigationTests
         }
 
         Check.True(!surface.IsAvailable);
+    }
+
+    // Outside a CarPlay scene the guide matches the safe area, so this window returns the frame measured in the CarPlay
+    // window: mapButtonSafeAreaLayoutGuide is only the strip above the map buttons
+    private sealed class MeasuredCarWindow : CPWindow
+    {
+        private readonly UILayoutGuide _mapButtonGuide = new();
+
+        public MeasuredCarWindow(CGRect frame)
+            : base(frame)
+        {
+            AddLayoutGuide(_mapButtonGuide);
+            NSLayoutConstraint.ActivateConstraints(
+            [
+                _mapButtonGuide.LeadingAnchor.ConstraintEqualTo(LeadingAnchor, 360),
+                _mapButtonGuide.TopAnchor.ConstraintEqualTo(TopAnchor, 44),
+                _mapButtonGuide.WidthAnchor.ConstraintEqualTo(36),
+                _mapButtonGuide.HeightAnchor.ConstraintEqualTo(68),
+            ]);
+        }
+
+        public override UILayoutGuide MapButtonSafeAreaLayoutGuide => _mapButtonGuide;
+    }
+
+    // The insets measured in the CarPlay window: bar 44, sidebar 49, map buttons 40
+    private static Task Surface_stable_area_follows_the_safe_area_of_the_car_window()
+    {
+        var window = new MeasuredCarWindow(new CGRect(0, 0, 400, 240)) { Hidden = false };
+        var surface = NavigationTestServices.Runtime.Surfaces.Dashboard;
+        surface.UseRenderer(new SolidRenderer(Colors.Red));
+        var host = new CarSurfaceWindowHost(window, surface, NavigationTestServices.Runtime, CarContentStyle.Light);
+        try
+        {
+            host.Attach();
+            host.Container!.AdditionalSafeAreaInsets = new UIEdgeInsets(44, 49, 0, 40);
+            window.LayoutIfNeeded();
+            host.Container.View!.LayoutIfNeeded();
+            host.UpdateGeometry();
+
+            // Left and right only: the top and bottom also carry the insets of the phone screen
+            Check.Equal(49f, surface.VisibleArea.X);
+            Check.Equal(311f, surface.VisibleArea.Width);
+            Check.Equal(surface.VisibleArea, surface.StableArea);
+        }
+        finally
+        {
+            host.Detach();
+            surface.ClearContent();
+            window.Hidden = true;
+        }
+
+        return Task.CompletedTask;
     }
 
     private static async Task Surface_native_view_controller_pixels()
