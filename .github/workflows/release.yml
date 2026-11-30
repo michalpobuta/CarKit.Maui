@@ -2,8 +2,8 @@ name: Release
 
 # Stage 10 (spec: "Documentation and release decisions (Stage 10)", Release workflow): a v* tag (e.g. git tag v0.1.0-beta.1) builds,
 # tests, packs in release mode (CarKitRelease from GITHUB_REF_TYPE/GITHUB_REF_NAME: eng/CarKit.Release.props), checks the packages
-# with the release gate and publishes to NuGet.org when the NUGET_API_KEY secret exists. The license, repo and version = tag stop
-# the pack (CARKITREL00x).
+# with the release gate and publishes to NuGet.org with trusted publishing (GitHub OIDC, no stored API key) when the NUGET_USER
+# secret exists. The license, repo and version = tag stop the pack (CARKITREL00x).
 on:
   push:
     tags:
@@ -20,9 +20,6 @@ jobs:
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
-      # The owner adds the secret (docs/release-checklist.md); without it the workflow ends at the artifacts. The key itself
-      # only in the push step: restore, targets from packages and test apps must not see it
-      HAS_NUGET_API_KEY: ${{ secrets.NUGET_API_KEY != '' }}
 
     steps:
       - uses: actions/checkout@v7
@@ -97,13 +94,48 @@ jobs:
           name: docs
           path: artifacts/docs/_site
 
+  # A separate job, so that only it can request a GitHub OIDC token: restore, targets from packages and test apps in the
+  # release job must not be able to exchange one for a NuGet.org API key. The temporary key is valid for 1 hour, so it is
+  # requested right before the push
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # The owner adds the trusted publishing policy on NuGet.org and this secret with the NuGet.org profile name
+      # (docs/release-checklist.md); without it the workflow ends at the artifacts
+      HAS_NUGET_USER: ${{ secrets.NUGET_USER != '' }}
+
+    steps:
+      - name: Report skipped push
+        if: env.HAS_NUGET_USER != 'true'
+        run: echo "::notice::NUGET_USER is not set; the packages are in the workflow artifacts and were not published."
+
+      - uses: actions/download-artifact@v8
+        if: env.HAS_NUGET_USER == 'true'
+        with:
+          name: packages
+          path: artifacts/packages
+
+      - uses: actions/setup-dotnet@v6
+        if: env.HAS_NUGET_USER == 'true'
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: NuGet.org login (trusted publishing)
+        id: login
+        if: env.HAS_NUGET_USER == 'true'
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       # dotnet nuget push also sends the .snupkg files from the same directory (the NuGet.org symbol server)
       - name: Push to NuGet.org
-        if: env.HAS_NUGET_API_KEY == 'true'
+        if: env.HAS_NUGET_USER == 'true'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "artifacts/packages/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-
-      - name: Report skipped push
-        if: env.HAS_NUGET_API_KEY != 'true'
-        run: echo "::notice::NUGET_API_KEY is not set; the packages are in the workflow artifacts and were not published."

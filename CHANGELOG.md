@@ -3,7 +3,7 @@
 All notable changes to CarKit.Maui are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the packages follow [Semantic Versioning](https://semver.org/).
 
-## 0.1.0-beta.1 - Unreleased
+## 0.1.0-beta.1 - 2026-11-30
 
 The first public beta: Apple CarPlay and Android Auto for .NET MAUI apps in six NuGet packages, under the MIT license.
 The API can change before 1.0.

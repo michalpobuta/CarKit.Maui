@@ -110,5 +110,5 @@ dotnet run --project eng/ReleaseGate -c Release -- --packages artifacts/packages
 ```
 
 Builds without git metadata (a source archive) can pass `-p:CarKitSourceRevisionId=<commit> -p:CarKitRepositoryUrl=<url>`
-to get Source Link. `.github/workflows/release.yml` runs the whole sequence on a `v*` tag and pushes to NuGet when the
-`NUGET_API_KEY` secret exists; the steps before the first release are in [docs/release-checklist.md](docs/release-checklist.md).
+to get Source Link. `.github/workflows/release.yml` runs the whole sequence on a `v*` tag and pushes to NuGet with trusted
+publishing when the `NUGET_USER` secret exists; the steps before the first release are in [docs/release-checklist.md](docs/release-checklist.md).
