@@ -32,12 +32,12 @@ The Media, Communication and Navigation samples were opened in the CarPlay windo
   ```
 
   Expected: the workflow is green, `RELEASE-GATE: PASS 8 FAIL 0` is in the "Release gate" log, the `packages` artifact has 6 × `.nupkg` and 6 × `.snupkg` in version `0.1.0-alpha.1`, and there is a message about the skipped push.
-- [ ] **8. Trusted publishing on NuGet.org.** The `publish` job of `release.yml` exchanges a GitHub OIDC token for an API key valid for 1 hour ([Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)), so no API key is stored in GitHub. Check that the `CarKit.Maui*` identifiers are free, then:
+- [x] **8. Trusted publishing on NuGet.org.** The `publish` job of `release.yml` exchanges a GitHub OIDC token for an API key valid for 1 hour ([Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)), so no API key is stored in GitHub. Check that the `CarKit.Maui*` identifiers are free, then:
   1. On NuGet.org click your username → **Trusted Publishing** and add a policy: Repository Owner = the GitHub account, Repository = `CarKit.Maui`, Workflow File = `release.yml` (the file name only, without `.github/workflows/`), Environment empty.
   2. In GitHub add the `NUGET_USER` secret (Settings → Secrets and variables → Actions) with the NuGet.org username (the profile name, not the email address).
 
   A new policy can start as temporarily active for 7 days (usually for private repos) and becomes permanent after the first successful publish; after the window it can be reactivated on the Trusted Publishing page.
-- [ ] **9. Date in CHANGELOG and the tag.** In `CHANGELOG.md` replace "Unreleased" with the release date, commit, then:
+- [x] **9. Date in CHANGELOG and the tag.** In `CHANGELOG.md` replace "Unreleased" with the release date, commit, then:
 
   ```bash
   git push origin main
@@ -46,7 +46,7 @@ The Media, Communication and Navigation samples were opened in the CarPlay windo
   ```
 
   The tag triggers `.github/workflows/release.yml`: build, tests, release pack (version = tag, `CARKITREL003` on a mismatch with `VersionPrefix`), release gate, smoke test, quickstart guide, documentation, artifacts, `dotnet nuget push` (`.nupkg` and `.snupkg`). The next betas use `v0.1.0-beta.2` and so on. For 1.0, first set `VersionPrefix` to `1.0.0`, after all mandatory scenarios pass.
-- [ ] **10. Documentation site.** Enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and after a successful release run the "Documentation site" workflow manually from the `main` branch (`.github/workflows/docs.yml`). Enter the site address in `src/*/README.md` at the next release.
+- [x] **10. Documentation site.** Enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and after a successful release run the "Documentation site" workflow manually from the `main` branch (`.github/workflows/docs.yml`). Enter the site address in `src/*/README.md` at the next release.
 
 ## Automated part
 

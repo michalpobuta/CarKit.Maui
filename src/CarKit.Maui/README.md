@@ -35,5 +35,5 @@ Xcode 26.4), Android API 23+. Device builds for CarPlay need Apple's CarPlay ent
 
 ## Documentation
 
-The guide, concepts, the entitlement process and the API reference are in the documentation site of the source
-repository (`docs/site`); start with "Your first CarPlay & Android Auto app in 15 minutes".
+The guide, concepts, the entitlement process and the API reference are on the [documentation site](https://michalpobuta.github.io/CarKit.Maui/);
+start with [Your first CarPlay & Android Auto app in 15 minutes](https://michalpobuta.github.io/CarKit.Maui/articles/quickstart.html).

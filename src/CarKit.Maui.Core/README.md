@@ -17,4 +17,4 @@ public static CarListTemplate Parkings() => new("Parking nearby")
 
 ## Documentation
 
-See the documentation site of the source repository (`docs/site`): concepts, templates, validation and the API reference.
+See the [documentation site](https://michalpobuta.github.io/CarKit.Maui/): concepts, templates, validation and the [API reference](https://michalpobuta.github.io/CarKit.Maui/api/index.html).

@@ -24,4 +24,4 @@ because Google offers it only in an Early Access Program.
 
 ## Documentation
 
-See the "Media" page of the documentation site in the source repository (`docs/site`).
+See the [Media](https://michalpobuta.github.io/CarKit.Maui/articles/media.html) page of the [documentation site](https://michalpobuta.github.io/CarKit.Maui/).

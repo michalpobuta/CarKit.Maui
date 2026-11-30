@@ -15,4 +15,4 @@ Assert.IsType<CarInformationTemplate>(session.Stack[^1]);
 
 ## Documentation
 
-See the "Testing" page of the documentation site in the source repository (`docs/site`).
+See the [Testing](https://michalpobuta.github.io/CarKit.Maui/articles/testing.html) page of the [documentation site](https://michalpobuta.github.io/CarKit.Maui/).

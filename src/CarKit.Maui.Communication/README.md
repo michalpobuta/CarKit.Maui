@@ -24,4 +24,4 @@ Android and `<CarKitAndroidCalling>true</CarKitAndroidCalling>` fails the build 
 
 ## Documentation
 
-See the "Communication" page of the documentation site in the source repository (`docs/site`).
+See the [Communication](https://michalpobuta.github.io/CarKit.Maui/articles/communication.html) page of the [documentation site](https://michalpobuta.github.io/CarKit.Maui/).

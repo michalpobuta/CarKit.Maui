@@ -23,4 +23,4 @@ The package draws no map tiles itself: the app renders the map with its map SDK 
 
 ## Documentation
 
-See the "Navigation" page of the documentation site in the source repository (`docs/site`).
+See the [Navigation](https://michalpobuta.github.io/CarKit.Maui/articles/navigation.html) page of the [documentation site](https://michalpobuta.github.io/CarKit.Maui/).

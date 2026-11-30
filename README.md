@@ -55,6 +55,7 @@ public sealed class ParkingCarAppHandler : ICarAppHandler
 
 ## Documentation
 
+- [Documentation site](https://michalpobuta.github.io/CarKit.Maui/): the guide, concepts, modules and the API reference.
 - [Your first CarPlay & Android Auto app in 15 minutes](docs/site/articles/quickstart.md)
 - [Documentation site sources](docs/site/index.md) — build it with `eng/docs/build.sh` (DocFX); concepts, modules,
   entitlements and store approval, diagnostics, migration, known limitations and the API reference.
